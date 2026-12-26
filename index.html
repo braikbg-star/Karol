@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Karol 💌</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+body{
+margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+font-family:Arial,sans-serif;text-align:center;overflow:hidden;
+background:linear-gradient(135deg,#ff9a9e,#fad0c4,#ffecd2,#fbc2eb,#a6c1ee,#fff1a8);
+background-size:400% 400%;animation:fondo 12s ease infinite;
+}
+@keyframes fondo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+#lluvia{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.pieza{position:absolute;top:-30px;animation:caer linear infinite}
+@keyframes caer{
+0%{transform:translateY(0) rotate(0deg);opacity:1}
+100%{transform:translateY(110vh) rotate(720deg);opacity:.9}
+}
+.flota{position:fixed;bottom:-60px;font-size:34px;pointer-events:none;z-index:0;animation:subir linear infinite}
+@keyframes subir{
+0%{transform:translateY(0) translateX(0);opacity:0}
+10%{opacity:1}
+100%{transform:translateY(-115vh) translateX(40px);opacity:0}
+}
+
+.pantalla{display:none;position:relative;z-index:2;max-width:420px;width:88%;padding:26px;
+background:rgba(255,255,255,.93);border-radius:24px;
+box-shadow:0 12px 40px rgba(255,77,121,.35);border:3px dashed #ff8fab}
+.pantalla.activa{display:block;animation:ap .5s}
+@keyframes ap{from{opacity:0;transform:scale(.85) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+img{max-width:100%;border-radius:14px;margin-bottom:12px}
+h1,h2{color:#d6336c}
+button{padding:12px 24px;font-size:18px;border:none;border-radius:999px;cursor:pointer;margin:6px;transition:.2s}
+.si,.sig{background:linear-gradient(45deg,#ff4d79,#ff9a3c);color:#fff;box-shadow:0 4px 12px rgba(255,77,121,.5)}
+.sig:hover,.si:hover{filter:brightness(1.1)}
+#no{background:#8d99ae;color:#fff;z-index:5}
+input[type=date]{font-size:18px;padding:8px;margin:10px;border-radius:10px;border:2px solid #ff8fab}
+</style>
+</head>
+<body>
+
+<div id="lluvia"></div>
+<audio id="musica" src="chayanne.mp3" loop></audio>
+
+<div class="pantalla activa" id="p1">
+<img src="imagen1.webp" alt="">
+<h2>Hola Karol 👋</h2>
+<p>Esto es para invitarte a salir...</p>
+<button class="sig" onclick="ir('p2')">Siguiente</button>
+</div>
+
+<div class="pantalla" id="p2">
+<img src="imagen2.jpeg" alt="">
+<h2>Ya lo he hecho muchas veces, pero esta es la vencida 😅</h2>
+<p>¿Te gustaría salir conmigo?</p>
+<button class="si" id="si" onclick="ir('p3')">Sí 💖</button>
+<button id="no">No</button>
+</div>
+
+<div class="pantalla" id="p3">
+<img src="imagen3.webp" alt="">
+<h2>¡Perfecto! Por favor escoge la fecha 📅</h2>
+<input type="date" id="fecha">
+<br>
+<button class="sig" onclick="confirmar()">Confirmar</button>
+</div>
+
+<div class="pantalla" id="p4">
+<img src="imagen4.webp" alt="">
+<h2>Aprecia este momento de mi vida…</h2>
+<h1>Se llama felicidad 🥹💖</h1>
+<p id="resumen"></p>
+</div>
+
+<script>
+const FORMSPREE_URL = "https://formspree.io/f/xjyrjayo";
+
+const musica = document.getElementById('musica');
+const si = document.getElementById('si');
+const no = document.getElementById('no');
+
+/* Confeti cayendo de fondo */
+const lluvia = document.getElementById('lluvia');
+const colores = ['#ff4d79','#ffd93d','#6bcB77','#4d96ff','#c77dff','#ff9a3c'];
+for(let i=0;i<60;i++){
+const c = document.createElement('div');
+c.className = 'pieza';
+const w = 6+Math.random()*8;
+c.style.width = w+'px';
+c.style.height = (w*1.6)+'px';
+c.style.background = colores[Math.floor(Math.random()*colores.length)];
+c.style.left = Math.random()*100+'vw';
+c.style.borderRadius = Math.random()>.5 ? '50%' : '2px';
+c.style.animationDuration = (5+Math.random()*7)+'s';
+c.style.animationDelay = (-Math.random()*10)+'s';
+lluvia.appendChild(c);
+}
+
+/* Globos y corazones flotando */
+const emojis = ['🎈','💖','✨','🎉','💕','🌟','🎊'];
+for(let i=0;i<14;i++){
+const e = document.createElement('div');
+e.className = 'flota';
+e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+e.style.left = Math.random()*95+'vw';
+e.style.animationDuration = (8+Math.random()*8)+'s';
+e.style.animationDelay = (-Math.random()*12)+'s';
+document.body.appendChild(e);
+}
+
+function explosion(grande){
+if(typeof confetti !== 'function') return;
+confetti({particleCount: grande?200:80, spread: grande?110:70, origin:{y:.6}});
+if(grande){
+setTimeout(()=>confetti({particleCount:120,angle:60,spread:80,origin:{x:0,y:.7}}),300);
+setTimeout(()=>confetti({particleCount:120,angle:120,spread:80,origin:{x:1,y:.7}}),500);
+}
+}
+
+function ir(id){
+document.querySelectorAll('.pantalla').forEach(p=>p.classList.remove('activa'));
+document.getElementById(id).classList.add('activa');
+musica.play().catch(()=>{});
+explosion(id==='p4');
+}
+
+const mensajes = [
+"¿Segura? 🤔",
+"Piénsalo bien 🧐",
+"Mira que me pongo triste 🥺",
+"Año nuevo, ideas nuevas ✨",
+"Año nuevo, plan nuevo 🎆",
+"Dale, que no muerdo 😄",
+"Última oportunidad... (mentira, hay más) 😂",
+"El botón del Sí se ve más bonito, ¿no? 😏"
+];
+let intentos = 0, escala = 1;
+
+function huir(e){
+if(e) e.preventDefault();
+no.textContent = mensajes[intentos % mensajes.length];
+intentos++;
+escala += 0.15;
+si.style.transform = `scale(${escala})`;
+no.style.position = 'fixed';
+no.style.left = Math.random()*(innerWidth-no.offsetWidth)+'px';
+no.style.top = Math.random()*(innerHeight-no.offsetHeight)+'px';
+}
+no.addEventListener('mouseover',huir);
+no.addEventListener('touchstart',huir);
+no.addEventListener('click',huir);
+
+async function confirmar(){
+const f = document.getElementById('fecha').value;
+if(!f){alert('Escoge una fecha primero 😉');return;}
+const [y,m,d] = f.split('-');
+const fechaTxt = `${d}/${m}/${y}`;
+document.getElementById('resumen').textContent = `Nos vemos el ${fechaTxt} 🎉`;
+ir('p4');
+try{
+await fetch(FORMSPREE_URL,{
+method:'POST',
+headers:{'Content-Type':'application/json','Accept':'application/json'},
+body:JSON.stringify({
+respuesta:'¡Karol dijo que SÍ! 🎉',
+fecha_escogida:fechaTxt,
+veces_que_intento_el_no:intentos
+})
+});
+}catch(err){ console.log('No se pudo enviar', err); }
+}
+</script>
+</body>
+</html>
